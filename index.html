@@ -175,7 +175,12 @@
       align-items: center;
       justify-content: center;
       gap: 16px;
+      font-size: calc(var(--card-width) * 0.03);   /* NEW: base scales with card */
     }
+
+    /* NEW: paragraph text on the back inherits that base (beats `p {1.1rem}`) */
+    .placeholder-border p { font-size: 1em; }
+
     .tag {
       font-family: sans-serif;
       font-size: 0.78rem;
@@ -372,13 +377,13 @@
                 <div class="back-middle">
                     <h2>vogtpartner</h2>
                     <p>Katharina-Sulzer-Platz 2/4<br>8400 Winterthur</p>
-                    <p style="font-size:0.85rem; opacity:0.75;">
+                    <p style="font-size:0.77em; opacity:0.75;">
                     <a style="color: white;" href="https://vogtpartner.eu">vogtpartner.eu</a>
                     </p>
             </div>
 
             <div class="back-bottom">
-                <p style="font-size:0.75rem; opacity:0.75;">Logo: Jan Fürst, Foto: Navid Moore</p>
+                <p style="font-size:0.68em; opacity:0.75;">Logo: Jan Fürst, Foto: Navid Moore</p>
             </div>
         </div>
         </div>
