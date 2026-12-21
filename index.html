@@ -96,7 +96,7 @@
       transform-origin: left center;
       transform-style: preserve-3d;
       transition: transform 1s cubic-bezier(0.4, 0.0, 0.2, 1);
-      background-color: #000000;   /* NEW — same dark as front/back, no white leaks */
+      background-color: #0b0726;   /* NEW — same dark as front/back, no white leaks */
     }
 
     .face {
@@ -427,23 +427,29 @@
     }
 
     .spread-overlay {
-    position: absolute;
-    inset: -3px;
-    top: 0;
-    bottom: 0;
-    left: -100%;              /* same geometry as .message-overlay */
-    right: 0;
-    z-index: 29;              /* just below .message-overlay (30) */
-    background-image: url("KZB.png");
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0s;   /* snap off when leaving state-open */
+       top: -3px;             /* NEW – match .spread-img inset */
+       bottom: -3px;          /* NEW – this is the one that kills the bottom bar */
+       left: -100%;           /* keep spread extent */
+       right: -3px;              /* (or -3px if you also want the right bleed) */
+
+        left:   calc(-100% - 3px);   /* NEW – safety bleed past the left face */
+        right:  -3px;                /* NEW – safety bleed past the right face */
+
+       background-size: 100% 100%;
+       background-position: center bottom;  /* NEW – .spread-img anchors bottom */
+
+        z-index: 29;              /* just below .message-overlay (30) */
+        background-image: url("KZB.png");
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0s;   /* snap off when leaving state-open */
     }
+
     .scene.state-open .spread-overlay {
-    opacity: 1;
-    transition: opacity 0s 1s;  /* snap on exactly as the 1s flip finishes */
+        opacity: 1;
+        transition: opacity 0s 1s;  /* snap on exactly as the 1s flip finishes */
     }
 
   </style>
@@ -456,6 +462,7 @@
   <!-- 3D-Karte -->
   <div class="scene state-front" id="card-scene">
     <div class="card">
+
       <!-- Blatt 1: Vorderseite + Innenseite links -->
       <div class="sheet sheet-cover">
           <div class="face front" aria-label=""></div> <!-- "Vorderseite mit Rentier aus Lichtsymbolen"></div> -->
@@ -488,7 +495,9 @@
         </div>
         </div>
       </div>
+
       <div class="spread-overlay"></div>
+
     </div>
 
     <!-- NEU: Nachrichten-Tabelle über der Innenseite (nur sichtbar bei state-open) -->
