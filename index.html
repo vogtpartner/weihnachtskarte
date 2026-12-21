@@ -96,6 +96,7 @@
       transform-origin: left center;
       transform-style: preserve-3d;
       transition: transform 1s cubic-bezier(0.4, 0.0, 0.2, 1);
+      background-color: #0b0726;   /* NEW — same dark as front/back, no white leaks */
     }
 
     .face {
@@ -131,7 +132,14 @@
       padding: 0;
       background-color: transparent;
       box-shadow: none;
+      broder-radius: 0;
     }
+
+    /*
+    .inside-left  { transform: rotateY(180deg) translateX(0.5px); }
+    .inside-right { transform: translateX(-0.5px); }
+    */
+
 
     /* === INNENSEITE: das angehängte Bild als Doppelseite === */
     .spread-img {
@@ -143,8 +151,9 @@
       pointer-events: none;
     }
 
-    .inside-left  .spread-img { background-position: left center; }
-    .inside-right .spread-img { background-position: right center; }
+    .inside-left  .spread-img { background-position: left bottom; }
+    .inside-right .spread-img { background-position: right bottom; }
+    .inside-left .spread-img  { right: -1px; }   /* image bleeds 1px past the face's right edge */
 
     .face::after {
       content: "";
@@ -417,6 +426,25 @@
         text-align: left;               /* was: center */
     }
 
+    .spread-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -100%;              /* same geometry as .message-overlay */
+    right: 0;
+    z-index: 29;              /* just below .message-overlay (30) */
+    background-image: url("KZB.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0s;   /* snap off when leaving state-open */
+    }
+    .scene.state-open .spread-overlay {
+    opacity: 1;
+    transition: opacity 0s 1s;  /* snap on exactly as the 1s flip finishes */
+    }
+
   </style>
 </head>
 <body>
@@ -459,6 +487,7 @@
         </div>
         </div>
       </div>
+      <div class="spread-overlay"></div>
     </div>
 
     <!-- NEU: Nachrichten-Tabelle über der Innenseite (nur sichtbar bei state-open) -->
@@ -493,7 +522,7 @@
   <div class="controls">
     <button class="nav-btn" id="prev-btn" disabled aria-label="Zurück blättern">&#8592;</button>
     <span class="page-indicator" id="page-indicator">
-        <a href="https://vogtpartner.eu"><img src="logo_vp.png" alt="Vogt Partner Logo" style="max-width: 45px; max-height: 35px; width: auto; height: auto; object-fit: contain; vertical-align: middle;"></a>
+        <a href="https://vogtpartner.eu"><img src="logo_vp.png" alt="vogtpartner logo"/></a>
         <!-- Vorderseite</span> -->
         </span>
     <button class="nav-btn" id="next-btn" aria-label="Weiter blättern">&#8594;</button>
