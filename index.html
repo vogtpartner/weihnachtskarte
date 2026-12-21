@@ -14,6 +14,7 @@
       --text-dark: #16142e;
       --card-height: min(900px, 78vh);
       --card-width: calc(var(--card-height) * 0.7083);
+      --open-scale: 1;      /* NEW — 1 on desktop, overridden on mobile portrait */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,7 +75,10 @@
       transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
-    .scene.state-open { transform: translateX(calc(var(--card-width) / 2)); }
+    .scene.state-open {
+            transform: translateX(calc(var(--card-width) / 2 * var(--open-scale)))
+             scale(var(--open-scale));
+    }
     .scene.state-open::before { transform: translate(calc(-50% - var(--card-width) / 2), -50%); }
     .scene.state-back { transform: translateX(var(--card-width)); }
     .scene.state-back::before { transform: translate(calc(-50% - var(--card-width)), -50%); }
@@ -133,7 +137,7 @@
     .spread-img {
       position: absolute;
       inset: 0;
-      background-image: url("KCB_Grosser_Saal.jpg");   /* <<< dein angehängtes Bild hier einspielen */
+      background-image: url("KZB.png");   /* <<< dein angehängtes Bild hier einspielen */
       background-size: 200% 100%;
       background-repeat: no-repeat;
       pointer-events: none;
@@ -172,8 +176,9 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      flex-start: left;
+      /*align-items: left;*/
+      /*justify-content: left;*/
       gap: 16px;
       font-size: calc(var(--card-width) * 0.03);   /* NEW: base scales with card */
     }
@@ -267,26 +272,29 @@
     .msg-row-bottom {
       height: 50%;
       vertical-align: bottom;   /* am unteren Rand */
-      text-align: right;        /* Textblock an den rechten Rand schieben */
+      text-align: center;        /* Textblock an den rechten Rand schieben */
     }
 
     .msg-top-block {
       display: inline-block;
-      text-align: left;
+      text-align: center;
+      font-size: 2.4rem;
     }
 
     .msg-bottom-block {
       display: inline-block;
-      text-align: left;         /* innerhalb des Blocks linksbündig */
+      text-align: center;         /* innerhalb des Blocks linksbündig */
     }
 
     .message-overlay h1,
+    .message-overlay h2,
+    .message-overlay h3,
     .message-overlay p {
-      color: #fdfaf5;
-      text-shadow:
+    color: #fdfaf5;
+    text-shadow:
         0 2px 10px rgba(0, 0, 0, 0.9),
         0 0 4px rgba(0, 0, 0, 0.75);
-      margin: 0;
+    margin: 0;
     }
 
     .message-overlay h1 {
@@ -307,25 +315,69 @@
       line-height: 1.35;
     }
 
-    /* === Mobile Anpassung === */
+    /* === Mobile === */
     @media (max-width: 920px) {
-      .scene {
-        zoom: 1.05;
-        {
-        
-      :root {
-        --card-width: 44vw;
-        --card-height: 62vw;
-      }
-      .placeholder-border { padding: 14px; }
-      p { font-size: 0.82rem; }
-
-      .message-table td { padding: 16px 24px; }
-      .message-overlay h1 { font-size: 1.1rem; margin-bottom: 0.2em; }
-      .message-overlay .msg-subtitle { font-size: 0.65rem; }
-      .message-overlay .msg-line { font-size: 0.6rem; line-height: 1.4; }
+        body {
+            overflow-y: auto;   /* allow scroll if the bigger card is tight on very short screens */
+        }
     }
 
+    /* Portrait phone — the case you're testing, card at 85vw, spread scaled to fit */
+    @media (max-width: 920px) and (orientation: portrait) {
+    :root {
+        --card-width: 85vw;
+        --card-height: calc(var(--card-width) / 0.7083);
+        --open-scale: 0.55;   /* shrinks 2×85vw spread (170vw) down to fit 375px */
+    }
+
+    /* Anchor the scaled scene to its bottom so the visual iris stays near the controls */
+    .scene { transform-origin: center bottom; }
+
+    .placeholder-border {
+        border: 1.5px solid var(--accent-color);
+        padding: 28px;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;        /* was: center  → children align left */
+        justify-content: center;
+        gap: 16px;
+        font-size: calc(var(--card-width) * 0.03);
+        text-align: left;               /* NEW: overrides '.face' inherited center */
+    }
+    p { font-size: 0.82rem; }
+
+    /* Message text needs to be ≈1/0.55 larger to stay legible after the scene scale */
+    .message-table td { padding: 12px 16px; }
+    .message-overlay h1 { font-size: 2rem; margin-bottom: 0.2em; }
+    .message-overlay h2 { font-size: 2rem; }
+    .message-overlay h3 { font-size: 1.4rem; }
+    .message-overlay .msg-subtitle { font-size: 1.2rem; }
+    .message-overlay .msg-line { font-size: 1.4rem; line-height: 1.3; }
+    }
+
+    /* Landscape phone — smaller card, no scale needed */
+    @media (max-width: 920px) and (orientation: landscape) {
+    :root {
+        --card-width: min(45vh, 40vw);
+        --card-height: calc(var(--card-width) / 0.7083);
+        --open-scale: 1;
+    }
+
+    .placeholder-border {
+        padding: 14px;
+        font-size: calc(var(--card-width) * 0.045);   /* was 0.03 → +50% (check portrait too)*/
+    }
+    p { font-size: 0.82rem; }
+
+    .message-table td { padding: 16px 24px; }
+    .message-overlay h1 { font-size: 1.1rem; margin-bottom: 0.2em; }
+    .message-overlay h2 { font-size: 1.1rem; }
+    .message-overlay h3 { font-size: 0.8rem; }
+    .message-overlay .msg-subtitle { font-size: 0.65rem; }
+    .message-overlay .msg-line { font-size: 0.6rem; line-height: 1.4; }
+    }
 
     .placeholder-border {
     /* keep your existing rules: border, padding, display:flex, flex-direction:column, etc. */
@@ -341,15 +393,30 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    text-align: left;
+    align-items: flex-start;   /* NEW — don't stretch the img */
+    justify-content: center;   /* NEW — vertically center within its third */
+    min-height: 0;             /* NEW — let the flex item shrink so img can too */
+    }
+
+    /* NEW — scale the wordmark to fit its third of the card */
+    .back-middle img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
     }
 
     .back-bottom {
-    flex: 1 1 33%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;   /* text sits at the very bottom of its third */
-    text-align: center;
+        flex: 1 1 33%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        text-align: left;               /* was: center */
     }
+
   </style>
 </head>
 <body>
@@ -379,15 +446,15 @@
                 <div class="back-top"></div>
 
                 <div class="back-middle">
-                    <h2>vogtpartner</h2>
-                    <p>Katharina-Sulzer-Platz 2/4<br>8400 Winterthur</p>
-                    <p style="font-size:0.77em; opacity:0.75;">
-                    <a style="color: white;" href="https://vogtpartner.eu">vogtpartner.eu</a>
-                    </p>
+                    <img src="wordmark.png"/>
             </div>
 
             <div class="back-bottom">
-                <p style="font-size:0.68em; opacity:0.75;">Logo: Jan Fürst, Foto: Navid Moore</p>
+                    <p>Katharina-Sulzer-Platz 2/4</p><p>8400 Winterthur</p>
+                    <p><a style="color: #f5b935; opacity: 0.75" href="https://vogtpartner.eu">vogtpartner.eu</a> </p>
+                <!--
+                <p style="font-size:0.68em; opacity:0.75;">Logo: Jan Fürst, Layout: Navid Moore</p>
+                -->
             </div>
         </div>
         </div>
@@ -400,20 +467,20 @@
         <tr class="msg-row-top">
           <td>
             <div class="msg-bottom-block">
+                <!--
                 <p class="msg-line"> Markt und Strassen steh'n verlassen</p>
                 <p class="msg-line"> still erleuchtet jedes Haus</p>
                 <p class="msg-line"> sinnend geh ich durch die Gassen</p>
                 <p class="msg-line"> alles sieht so festlich aus.</p>
                 <br/>
                 <p class="msg-line"> &mdash;&nbsp;<i>Joseph Freiherr von Eichendorff</i></p>
+                -->
             </div>
           </td>
         </tr>
         <tr class="msg-row-bottom">
           <td>
-            <div class="msg-top-block">
-                <h2>Besinnliche Festtage</h2>
-                <h3>wünscht vogtpartner</h3>
+              <div class="msg-top-block">
                     <!-- <p class="msg-subtitle"> wünscht vogtpartner</p> -->
             </div>
           </td>
@@ -426,7 +493,7 @@
   <div class="controls">
     <button class="nav-btn" id="prev-btn" disabled aria-label="Zurück blättern">&#8592;</button>
     <span class="page-indicator" id="page-indicator">
-        <a href="https://vogtpartner.eu"><img src="logo_vp.png" alt="Vogt Partner Logo" style="max-width: 45px; max-height: 35px; width: auto; height: auto; object-fit: contain;"></a>
+        <a href="https://vogtpartner.eu"><img src="logo_vp.png" alt="vogtpartner logo"/></a>
         <!-- Vorderseite</span> -->
         </span>
     <button class="nav-btn" id="next-btn" aria-label="Weiter blättern">&#8594;</button>
